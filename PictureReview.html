@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Angle Analyzer - Precision Capture Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ======================== */
+        /* Root Variables & Resets  */
+        /* ======================== */
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            
+            --border-color: #475569;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.2);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.3);
+            
+            --transition-fast: 0.2s ease-in-out;
+            --transition-normal: 0.3s ease-in-out;
+            --transition-slow: 0.5s ease-in-out;
+        }
+
+        /* Light theme */
+        body.light-theme {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-tertiary: #64748b;
+            
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+
+        /* ======================== */
+        /* Header Styles            */
+        /* ======================== */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            animation: pulse 2s infinite;
+        }
+
+        .logo-text h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .app-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(20deg);
+        }
+
+        /* ======================== */
+        /* Main Container           */
+        /* ======================== */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ======================== */
+        /* Upload Section           */
+        /* ======================== */
+        .upload-section {
+            margin-bottom: 3rem;
+        }
+
+        .upload-card {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area:hover {
+            border-color: var(--secondary-color);
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .upload-area.drag-over {
+            border-color: var(--accent-color);
+            background: rgba(236, 72, 153, 0.15);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        .upload-area h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .upload-hint {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* ======================== */
+        /* Button Styles            */
+        /* ======================== */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* ======================== */
+        /* Analysis Container       */
+        /* ======================== */
+        .analysis-container {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .preview-section {
+            margin-bottom: 2rem;
+        }
+
+        .preview-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .preview-card h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: var(--bg-tertiary);
+            margin-bottom: 1.5rem;
+            box-shadow: inset var(--shadow-md);
+        }
+
+        #previewCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* ======================== */
+        /* Results Section          */
+        /* ======================== */
+        .results-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .result-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.5s ease-out;
+            transition: all var(--transition-normal);
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .result-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Accuracy Card */
+        .accuracy-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+        }
+
+        .accuracy-score-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .circular-progress {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            flex-shrink: 0;
+        }
+
+        .circular-progress svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-bg {
+            fill: none;
+            stroke: var(--bg-tertiary);
+            stroke-width: 8;
+        }
+
+        .progress-fill {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset var(--transition-slow);
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-value {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-unit {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .accuracy-feedback {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .feedback-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 0.75rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .feedback-text.good {
+            border-left-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .feedback-text.average {
+            border-left-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .feedback-text.poor {
+            border-left-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        /* Angles Card */
+        .angles-card {
+            grid-column: 1 / -1;
+        }
+
+        .angles-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .angle-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .angle-item:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .angle-number {
+            display: block;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .angle-item:hover .angle-number {
+            color: white;
+        }
+
+        .angle-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .angle-item:hover .angle-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Stats Card */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: var(--bg-tertiary);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Suggestions Card */
+        .suggestions-card {
+            grid-column: 1 / -1;
+        }
+
+        .suggestions-list {
+            list-style: none;
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border-left: 3px solid var(--primary-color);
+            border-radius: 0.25rem;
+            margin-bottom: 0.75rem;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .suggestion-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggestion-item.good {
+            border-left-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .suggestion-item.warning {
+            border-left-color: var(--warning-color);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .suggestion-item i {
+            color: inherit;
+            min-width: 1rem;
+        }
+
+        .suggestion-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* ======================== */
+        /* Empty State              */
+        /* ======================== */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-tertiary);
+            display: none;
+        }
+
+        .empty-state.active {
+            display: block;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ======================== */
+        /* Footer                   */
+        /* ======================== */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 3rem;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        /* ======================== */
+        /* Animations               */
+        /* ======================== */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 2rem;
+            height: 2rem;
+            border: 3px solid var(--bg-tertiary);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .suggestion-loading {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 1rem;
+        }
+
+        /* ======================== */
+        /* Responsiveness           */
+        /* ======================== */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .header-content {
+                padding: 0 1rem;
+            }
+
+            .logo-section {
+                gap: 0.75rem;
+            }
+
+            .logo-text h1 {
+                font-size: 1.25rem;
+            }
+
+            .app-subtitle {
+                font-size: 0.75rem;
+            }
+
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+
+            .upload-area h2 {
+                font-size: 1.2rem;
+            }
+
+            .upload-icon {
+                font-size: 2.5rem;
+            }
+
+            .preview-card {
+                padding: 1.5rem;
+            }
+
+            #previewCanvas {
+                max-height: 300px;
+            }
+
+            .image-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .accuracy-score-container {
+                gap: 1rem;
+            }
+
+            .circular-progress {
+                width: 120px;
+                height: 120px;
+            }
+
+            .score-value {
+                font-size: 2rem;
+            }
+
+            .accuracy-feedback {
+                min-width: 100%;
+            }
+
+            .feedback-text {
+                padding: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .logo-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .logo-text h1 {
+                font-size: 1.1rem;
+            }
+
+            .app-subtitle {
+                font-size: 0.7rem;
+            }
+
+            .upload-area {
+                padding: 1.5rem 1rem;
+            }
+
+            .upload-area h2 {
+                font-size: 1rem;
+            }
+
+            .upload-icon {
+                font-size: 2rem;
+            }
+
+            .upload-hint {
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }
+
+            .preview-card {
+                padding: 1rem;
+            }
+
+            #previewCanvas {
+                max-height: 250px;
+            }
+
+            .result-card h3 {
+                font-size: 1rem;
+            }
+
+            .circular-progress {
+                width: 100px;
+                height: 100px;
+            }
+
+            .score-value {
+                font-size: 1.75rem;
+            }
+
+            .angles-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .angle-number {
+                font-size: 1.5rem;
+            }
+
+            .footer {
+                padding: 1.5rem 1rem;
+            }
+
+            .footer p {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Light theme specific adjustments */
+        body.light-theme .header {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+
+        body.light-theme .upload-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        body.light-theme .result-card {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-theme .result-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        body.light-theme .accuracy-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <i class="fas fa-image logo-icon"></i>
+                <div class="logo-text">
+                    <h1 class="app-title">Image Angle Analyzer</h1>
+                    <p class="app-subtitle">Precision Capture Analysis & Angle Detection</p>
+                </div>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <div class="upload-card">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                    </div>
+                    <h2>Upload Your Image</h2>
+                    <p class="upload-hint">Drag and drop your image here or click to browse</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <button class="btn btn-primary" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Container -->
+        <div class="analysis-container" id="analysisContainer" style="display: none;">
+            <!-- Image Preview Section -->
+            <section class="preview-section">
+                <div class="preview-card">
+                    <h2>Image Preview</h2>
+                    <div class="image-wrapper">
+                        <canvas id="previewCanvas"></canvas>
+                        <div class="image-overlay" id="imageOverlay"></div>
+                    </div>
+                    <div class="image-actions">
+                        <button class="btn btn-secondary" id="reAnalyzeBtn">
+                            <i class="fas fa-redo"></i> Re-analyze
+                        </button>
+                        <button class="btn btn-secondary" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download Result
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <!-- Accuracy Score Card -->
+                <div class="result-card accuracy-card">
+                    <h3>Capture Accuracy</h3>
+                    <div class="accuracy-score-container">
+                        <div class="circular-progress" id="circularProgress">
+                            <svg viewBox="0 0 100 100">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="50" cy="50" r="45" class="progress-bg"></circle>
+                                <circle cx="50" cy="50" r="45" class="progress-fill"></circle>
+                            </svg>
+                            <div class="score-text">
+                                <span class="score-value" id="scoreValue">0</span>
+                                <span class="score-unit">%</span>
+                            </div>
+                        </div>
+                        <div class="accuracy-feedback" id="accuracyFeedback">
+                            <p class="feedback-text"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Angles Detection Card -->
+                <div class="result-card angles-card">
+                    <h3><i class="fas fa-ruler-combined"></i> Detected Angles</h3>
+                    <div class="angles-list" id="anglesList">
+                        <div class="loading-spinner">
+                            <div class="spinner"></div>
+                            <p>Analyzing angles...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Card -->
+                <div class="result-card stats-card">
+                    <h3><i class="fas fa-chart-simple"></i> Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Avg Angle</span>
+                            <span class="stat-value" id="avgAngle">0°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Max Angle</span>
+                            <span class="stat-value" id="maxAngle">0°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Min Angle</span>
+                            <span class="stat-value" id="minAngle">0°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tilt Level</span>
+                            <span class="stat-value" id="tiltLevel">Neutral</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggestions Card -->
+                <div class="result-card suggestions-card">
+                    <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+                    <ul class="suggestions-list" id="suggestionsList">
+                        <li class="suggestion-loading">
+                            <i class="fas fa-spinner fa-spin"></i> Generating suggestions...
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <i class="fas fa-image"></i>
+            <h2>No Image Uploaded Yet</h2>
+            <p>Upload an image to start analyzing angles and capture accuracy</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Image Angle Analyzer. Built with <i class="fas fa-heart"></i> for precision imaging.</p>
+        <p class="footer-links">
+            <a href="#"><i class="fas fa-github"></i></a>
+            <a href="#"><i class="fas fa-twitter"></i></a>
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://docs.opencv.org/4.5.2/opencv.js"></script>
+    <script>
+        /**
+         * Image Processor Module
+         * Handles image analysis, angle detection, and accuracy calculation
+         */
+
+        const ImageProcessor = (() => {
+            /**
+             * Detect edges in image using Canny edge detection
+             */
+            function detectEdges(imageMat) {
+                const gray = cv.cvtColor(imageMat, cv.COLOR_RGBA2GRAY);
+                const edges = new cv.Mat();
+                cv.Canny(gray, edges, 50, 150);
+                gray.delete();
+                return edges;
+            }
+
+            /**
+             * Detect lines in image using Hough Line Transform
+             */
+            function detectLines(edgesMat) {
+                const lines = cv.Mat.zeros(edgesMat.rows, edgesMat.cols, cv.CV_8U);
+                cv.HoughLinesP(edgesMat, lines, 1, Math.PI / 180, 80, 30, 10);
+                return lines;
+            }
+
+            /**
+             * Calculate angle between two points
+             */
+            function calculateAngle(x1, y1, x2, y2) {
+                const radians = Math.atan2(y2 - y1, x2 - x1);
+                let degrees = Math.abs((radians * 180) / Math.PI);
+                
+                // Normalize angle to 0-90 range for capture analysis
+                if (degrees > 90) {
+                    degrees = 180 - degrees;
+                }
+                
+                return Math.round(degrees * 100) / 100;
+            }
+
+            /**
+             * Extract line endpoints and calculate angles
+             */
+            function extractAngles(lines) {
+                const angles = [];
+                const linesData = lines.data32S;
+
+                for (let i = 0; i < linesData.length; i += 4) {
+                    const x1 = linesData[i];
+                    const y1 = linesData[i + 1];
+                    const x2 = linesData[i + 2];
+                    const y2 = linesData[i + 3];
+
+                    if (x1 === 0 && y1 === 0 && x2 === 0 && y2 === 0) continue;
+
+                    const angle = calculateAngle(x1, y1, x2, y2);
+                    angles.push({
+                        angle,
+                        x1,
+                        y1,
+                        x2,
+                        y2,
+                        length: Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
+                    });
+                }
+
+                return angles;
+            }
+
+            /**
+             * Calculate capture accuracy based on angles
+             */
+            function calculateAccuracy(angles) {
+                if (angles.length === 0) return { score: 0, feedback: 'No lines detected' };
+
+                // Filter significant angles (min length threshold)
+                const significantAngles = angles.filter(a => a.length > 20);
+                
+                if (significantAngles.length === 0) {
+                    return { score: 30, feedback: 'Image too blurry or no clear lines detected' };
+                }
+
+                // Calculate average deviation from horizontal/vertical (0° or 90°)
+                let totalDeviation = 0;
+                significantAngles.forEach(angle => {
+                    const deviation = Math.min(angle.angle, 90 - angle.angle);
+                    totalDeviation += deviation;
+                });
+
+                const avgDeviation = totalDeviation / significantAngles.length;
+                let score = Math.max(0, 100 - avgDeviation * 2);
+                score = Math.round(score);
+
+                return { score, angles: significantAngles };
+            }
+
+            /**
+             * Generate feedback suggestions
+             */
+            function generateSuggestions(angles, accuracy) {
+                const suggestions = [];
+                const { score } = accuracy;
+
+                if (angles.length === 0) {
+                    suggestions.push({
+                        type: 'warning',
+                        text: 'No lines detected. Ensure image has clear edges or structured elements.'
+                    });
+                    return suggestions;
+                }
+
+                // Check for tilt
+                const avgAngle = angles.reduce((sum, a) => sum + a.angle, 0) / angles.length;
+                
+                if (avgAngle < 5) {
+                    suggestions.push({
+                        type: 'good',
+                        text: '✓ Excellent alignment! Image is perfectly horizontal.'
+                    });
+                } else if (avgAngle < 15) {
+                    suggestions.push({
+                        type: 'good',
+                        text: '✓ Good alignment. Minimal tilt detected.'
+                    });
+                } else if (avgAngle < 30) {
+                    suggestions.push({
+                        type: 'warning',
+                        text: '⚠ Slight tilt detected. Consider rotating image slightly.'
+                    });
+                } else {
+                    suggestions.push({
+                        type: 'warning',
+                        text: '⚠ Significant tilt detected. Try rotating the image for better alignment.'
+                    });
+                }
+
+                // Check for clarity
+                if (score >= 80) {
+                    suggestions.push({
+                        type: 'good',
+                        text: '✓ Image clarity is excellent for analysis.'
+                    });
+                } else if (score >= 60) {
+                    suggestions.push({
+                        type: 'warning',
+                        text: '⚠ Image clarity could be improved. Try capturing with better lighting.'
+                    });
+                } else {
+                    suggestions.push({
+                        type: 'warning',
+                        text: '⚠ Image quality is low. Ensure good lighting and focus when capturing.'
+                    });
+                }
+
+                // Additional tips
+                if (angles.length > 5) {
+                    suggestions.push({
+                        type: 'good',
+                        text: '✓ Multiple clear edges detected. Good composition.'
+                    });
+                }
+
+                return suggestions;
+            }
+
+            /**
+             * Main analysis function
+             */
+            function analyzeImage(imageElement) {
+                try {
+                    const imageMat = cv.imread(imageElement);
+                    const edges = detectEdges(imageMat);
+                    const lines = detectLines(edges);
+                    const angles = extractAngles(lines);
+                    const accuracy = calculateAccuracy(angles);
+                    const suggestions = generateSuggestions(angles, accuracy);
+
+                    // Cleanup
+                    imageMat.delete();
+                    edges.delete();
+                    lines.delete();
+
+                    return {
+                        angles,
+                        accuracy,
+                        suggestions,
+                        success: true
+                    };
+                } catch (error) {
+                    console.error('Image processing error:', error);
+                    return {
+                        angles: [],
+                        accuracy: { score: 0, feedback: 'Processing error' },
+                        suggestions: [],
+                        success: false,
+                        error: error.message
+                    };
+                }
+            }
+
+            /**
+             * Get statistics from angles
+             */
+            function getStatistics(angles) {
+                if (angles.length === 0) {
+                    return {
+                        avgAngle: 0,
+                        maxAngle: 0,
+                        minAngle: 0,
+                        count: 0
+                    };
+                }
+
+                const angleValues = angles.map(a => a.angle);
+                const avgAngle = (angleValues.reduce((a, b) => a + b, 0) / angleValues.length).toFixed(2);
+                const maxAngle = Math.max(...angleValues).toFixed(2);
+                const minAngle = Math.min(...angleValues).toFixed(2);
+
+                return {
+                    avgAngle: parseFloat(avgAngle),
+                    maxAngle: parseFloat(maxAngle),
+                    minAngle: parseFloat(minAngle),
+                    count: angles.length
+                };
+            }
+
+            /**
+             * Determine tilt level
+             */
+            function getTiltLevel(stats) {
+                if (stats.count === 0) return 'Unknown';
+                if (stats.avgAngle < 5) return 'Perfect';
+                if (stats.avgAngle < 15) return 'Minimal';
+                if (stats.avgAngle < 30) return 'Moderate';
+                return 'Significant';
+            }
+
+            return {
+                analyzeImage,
+                getStatistics,
+                getTiltLevel
+            };
+        })();
+
+        /**
+         * UI Controller Module
+         * Manages all UI interactions and updates
+         */
+
+        const UIController = (() => {
+            let currentImageData = null;
+            let analysisResults = null;
+
+            /**
+             * Initialize event listeners
+             */
+            function init() {
+                const uploadArea = document.getElementById('uploadArea');
+                const fileInput = document.getElementById('fileInput');
+                const browseBtn = document.getElementById('browseBtn');
+                const themeToggle = document.getElementById('themeToggle');
+                const reAnalyzeBtn = document.getElementById('reAnalyzeBtn');
+                const downloadBtn = document.getElementById('downloadBtn');
+
+                // Drag and drop
+                uploadArea.addEventListener('dragover', handleDragOver);
+                uploadArea.addEventListener('dragleave', handleDragLeave);
+                uploadArea.addEventListener('drop', handleDrop);
+                uploadArea.addEventListener('click', () => fileInput.click());
+
+                // File input
+                browseBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+                fileInput.addEventListener('change', handleFileSelect);
+
+                // Theme toggle
+                themeToggle.addEventListener('click', toggleTheme);
+
+                // Action buttons
+                reAnalyzeBtn.addEventListener('click', reAnalyze);
+                downloadBtn.addEventListener('click', downloadResult);
+
+                // Load saved theme
+                loadTheme();
+            }
+
+            /**
+             * Handle drag over event
+             */
+            function handleDragOver(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.currentTarget.classList.add('drag-over');
+            }
+
+            /**
+             * Handle drag leave event
+             */
+            function handleDragLeave(e) {
+                e.preventDefault();
+                e.currentTarget.classList.remove('drag-over');
+            }
+
+            /**
+             * Handle drop event
+             */
+            function handleDrop(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.currentTarget.classList.remove('drag-over');
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].type.startsWith('image/')) {
+                    processFile(files[0]);
+                } else {
+                    showNotification('Please drop an image file', 'error');
+                }
+            }
+
+            /**
+             * Handle file select event
+             */
+            function handleFileSelect(e) {
+                if (e.target.files.length > 0) {
+                    processFile(e.target.files[0]);
+                }
+            }
+
+            /**
+             * Process selected file
+             */
+            function processFile(file) {
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        currentImageData = img;
+                        displayImage(img);
+                        setTimeout(() => analyzeImage(), 300);
+                    };
+                    img.onerror = () => {
+                        showNotification('Failed to load image', 'error');
+                    };
+                    img.src = e.target.result;
+                };
+
+                reader.onerror = () => {
+                    showNotification('Failed to read file', 'error');
+                };
+
+                reader.readAsDataURL(file);
+            }
+
+            /**
+             * Display image on canvas
+             */
+            function displayImage(img) {
+                const canvas = document.getElementById('previewCanvas');
+                const ctx = canvas.getContext('2d');
+
+                // Set canvas size maintaining aspect ratio
+                const maxWidth = canvas.parentElement.offsetWidth;
+                const maxHeight = 400;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                } else {
+                    if (height > maxHeight) {
+                        width = (width * maxHeight) / height;
+                        height = maxHeight;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Show analysis container
+                document.getElementById('analysisContainer').style.display = 'block';
+                document.getElementById('emptyState').classList.remove('active');
+            }
+
+            /**
+             * Analyze image
+             */
+            function analyzeImage() {
+                if (!currentImageData) return;
+
+                showLoadingState();
+                analysisResults = ImageProcessor.analyzeImage(currentImageData);
+                displayResults(analysisResults);
+            }
+
+            /**
+             * Display analysis results
+             */
+            function displayResults(results) {
+                if (!results.success) {
+                    showNotification('Failed to analyze image', 'error');
+                    return;
+                }
+
+                const { angles, accuracy, suggestions } = results;
+                const stats = ImageProcessor.getStatistics(angles);
+
+                // Update accuracy score
+                updateAccuracyScore(accuracy.score);
+
+                // Update angles
+                displayAngles(angles);
+
+                // Update statistics
+                updateStatistics(stats);
+
+                // Update suggestions
+                displaySuggestions(suggestions, accuracy.score);
+
+                // Draw angle overlays on canvas
+                drawAnglesOnCanvas(angles);
+            }
+
+            /**
+             * Update accuracy score with animation
+             */
+            function updateAccuracyScore(score) {
+                const scoreValue = document.getElementById('scoreValue');
+                const progressFill = document.querySelector('.progress-fill');
+                const feedbackText = document.querySelector('.feedback-text');
+                const accuracyFeedback = document.getElementById('accuracyFeedback');
+
+                // Animate score
+                let currentScore = 0;
+                const increment = score / 50;
+                const timer = setInterval(() => {
+                    currentScore += increment;
+                    if (currentScore >= score) {
+                        currentScore = score;
+                        clearInterval(timer);
+                    }
+                    scoreValue.textContent = Math.round(currentScore);
+
+                    // Update progress circle
+                    const circumference = 2 * Math.PI * 45;
+                    const offset = circumference - (currentScore / 100) * circumference;
+                    progressFill.style.strokeDashoffset = offset;
+                }, 30);
+
+                // Set feedback
+                let feedbackClass = 'good';
+                let feedbackMsg = '✓ Excellent capture quality!';
+
+                if (score >= 80) {
+                    feedbackClass = 'good';
+                    feedbackMsg = '✓ Excellent capture quality! Image is well-aligned and clear.';
+                } else if (score >= 60) {
+                    feedbackClass = 'average';
+                    feedbackMsg = '⚠ Good capture quality with minor adjustments suggested.';
+                } else {
+                    feedbackClass = 'poor';
+                    feedbackMsg = '✗ Capture quality needs improvement. Check alignment and clarity.';
+                }
+
+                feedbackText.textContent = feedbackMsg;
+                feedbackText.className = `feedback-text ${feedbackClass}`;
+            }
+
+            /**
+             * Display detected angles
+             */
+            function displayAngles(angles) {
+                const anglesList = document.getElementById('anglesList');
+                anglesList.innerHTML = '';
+
+                if (angles.length === 0) {
+                    anglesList.innerHTML = '<div class="angle-item"><p>No angles detected</p></div>';
+                    return;
+                }
+
+                const topAngles = angles.slice(0, 8).sort((a, b) => b.length - a.length);
+
+                topAngles.forEach((item, index) => {
+                    const angleItem = document.createElement('div');
+                    angleItem.className = 'angle-item';
+                    angleItem.innerHTML = `
+                        <span class="angle-number">${item.angle}°</span>
+                        <span class="angle-label">Line ${index + 1}</span>
+                    `;
+                    angleItem.style.animationDelay = `${index * 0.1}s`;
+                    anglesList.appendChild(angleItem);
+                });
+            }
+
+            /**
+             * Update statistics
+             */
+            function updateStatistics(stats) {
+                document.getElementById('avgAngle').textContent = `${stats.avgAngle}°`;
+                document.getElementById('maxAngle').textContent = `${stats.maxAngle}°`;
+                document.getElementById('minAngle').textContent = `${stats.minAngle}°`;
+                document.getElementById('tiltLevel').textContent = ImageProcessor.getTiltLevel(stats);
+            }
+
+            /**
+             * Display suggestions
+             */
+            function displaySuggestions(suggestions, score) {
+                const suggestionsList = document.getElementById('suggestionsList');
+                suggestionsList.innerHTML = '';
+
+                if (suggestions.length === 0) {
+                    suggestionsList.innerHTML = '<li class="suggestion-item">No suggestions at this time.</li>';
+                    return;
+                }
+
+                suggestions.forEach((suggestion, index) => {
+                    const li = document.createElement('li');
+                    li.className = `suggestion-item ${suggestion.type}`;
+                    
+                    const icon = suggestion.type === 'good' ? 'fa-check-circle' : 'fa-exclamation-circle';
+                    
+                    li.innerHTML = `
+                        <i class="fas ${icon}"></i>
+                        <span class="suggestion-text">${suggestion.text}</span>
+                    `;
+                    li.style.animationDelay = `${index * 0.1}s`;
+                    suggestionsList.appendChild(li);
+                });
+            }
+
+            /**
+             * Draw angle overlays on canvas
+             */
+            function drawAnglesOnCanvas(angles) {
+                const canvas = document.getElementById('previewCanvas');
+                const ctx = canvas.getContext('2d');
+                const overlay = document.getElementById('imageOverlay');
+
+                // Clear and recreate overlay
+                overlay.innerHTML = '';
+                
+                const colors = [
+                    '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24',
+                    '#6c5ce7', '#a29bfe', '#fd79a8', '#fdcb6e'
+                ];
+
+                angles.slice(0, 8).forEach((item, index) => {
+                    const color = colors[index % colors.length];
+
+                    // Draw line on overlay
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('width', canvas.width);
+                    svg.setAttribute('height', canvas.height);
+                    svg.style.position = 'absolute';
+                    svg.style.top = '0';
+                    svg.style.left = '0';
+                    svg.style.pointerEvents = 'none';
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', item.x1);
+                    line.setAttribute('y1', item.y1);
+                    line.setAttribute('x2', item.x2);
+                    line.setAttribute('y2', item.y2);
+                    line.setAttribute('stroke', color);
+                    line.setAttribute('stroke-width', '2');
+                    line.setAttribute('opacity', '0.7');
+
+                    svg.appendChild(line);
+                    overlay.appendChild(svg);
+
+                    // Add angle label
+                    const midX = (item.x1 + item.x2) / 2;
+                    const midY = (item.y1 + item.y2) / 2;
+
+                    const label = document.createElement('div');
+                    label.style.position = 'absolute';
+                    label.style.left = midX + 'px';
+                    label.style.top = midY + 'px';
+                    label.style.background = color;
+                    label.style.color = 'white';
+                    label.style.padding = '2px 6px';
+                    label.style.borderRadius = '3px';
+                    label.style.fontSize = '11px';
+                    label.style.fontWeight = 'bold';
+                    label.style.pointerEvents = 'none';
+                    label.style.transform = 'translate(-50%, -50%)';
+                    label.style.whiteSpace = 'nowrap';
+                    label.textContent = `${item.angle}°`;
+
+                    overlay.appendChild(label);
+                });
+            }
+
+            /**
+             * Show loading state
+             */
+            function showLoadingState() {
+                const anglesList = document.getElementById('anglesList');
+                anglesList.innerHTML = `
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Analyzing angles...</p>
+                    </div>
+                `;
+
+                const suggestionsList = document.getElementById('suggestionsList');
+                suggestionsList.innerHTML = '<li class="suggestion-loading"><i class="fas fa-spinner fa-spin"></i> Generating suggestions...</li>';
+            }
+
+            /**
+             * Re-analyze current image
+             */
+            function reAnalyze() {
+                if (currentImageData) {
+                    analyzeImage();
+                }
+            }
+
+            /**
+             * Download result image
+             */
+            function downloadResult() {
+                const canvas = document.getElementById('previewCanvas');
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `image-analysis-${Date.now()}.png`;
+                link.click();
+
+                showNotification('Image downloaded successfully!', 'success');
+            }
+
+            /**
+             * Toggle theme
+             */
+            function toggleTheme() {
+                const html = document.documentElement;
+                const isDark = html.getAttribute('data-theme') === 'dark';
+                
+                if (isDark) {
+                    html.setAttribute('data-theme', 'light');
+                    document.body.classList.add('light-theme');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    html.setAttribute('data-theme', 'dark');
+                    document.body.classList.remove('light-theme');
+                    localStorage.setItem('theme', 'dark');
+                }
+
+                updateThemeIcon();
+            }
+
+            /**
+             * Load saved theme
+             */
+            function loadTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                const html = document.documentElement;
+
+                html.setAttribute('data-theme', savedTheme);
+                
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-theme');
+                }
+
+                updateThemeIcon();
+            }
+
+            /**
+             * Update theme icon
+             */
+            function updateThemeIcon() {
+                const themeToggle = document.getElementById('themeToggle');
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                
+                if (isDark) {
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                } else {
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                }
+            }
+
+            /**
+             * Show notification
+             */
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.style.position = 'fixed';
+                notification.style.top = '20px';
+                notification.style.right = '20px';
+                notification.style.padding = '1rem 1.5rem';
+                notification.style.borderRadius = '0.75rem';
+                notification.style.zIndex = '9999';
+                notification.style.animation = 'slideIn 0.3s ease-out';
+
+                const bgColor = {
+                    'success': '#10b981',
+                    'error': '#ef4444',
+                    'info': '#6366f1'
+                }[type] || '#6366f1';
+
+                notification.style.background = bgColor;
+                notification.style.color = 'white';
+                notification.style.boxShadow = '0 10px 15px rgba(0, 0, 0, 0.2)';
+                notification.textContent = message;
+
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+
+            return {
+                init
+            };
+        })();
+
+        /**
+         * Main Application Entry Point
+         */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize UI Controller
+            UIController.init();
+
+            // Check OpenCV.js availability
+            if (typeof cv === 'undefined') {
+                console.warn('OpenCV.js not loaded. Some features may not work.');
+            }
+
+            console.log('✓ Image Angle Analyzer initialized');
+        });
+    </script>
+</body>
+</html>
