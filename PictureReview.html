@@ -285,6 +285,10 @@
             background: var(--bg-tertiary);
             margin-bottom: 1.5rem;
             box-shadow: inset var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
         }
 
         #previewCanvas {
@@ -1025,7 +1029,7 @@
         </div>
 
         <!-- Empty State -->
-        <div class="empty-state" id="emptyState">
+        <div class="empty-state active" id="emptyState">
             <i class="fas fa-image"></i>
             <h2>No Image Uploaded Yet</h2>
             <p>Upload an image to start analyzing angles and capture accuracy</p>
@@ -1041,33 +1045,44 @@
         </p>
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://docs.opencv.org/4.5.2/opencv.js"></script>
+    <!-- OpenCV.js Script -->
+    <script async src="https://docs.opencv.org/4.5.2/opencv.js"></script>
+
+    <!-- Application Scripts -->
     <script>
         /**
          * Image Processor Module
          * Handles image analysis, angle detection, and accuracy calculation
          */
-
         const ImageProcessor = (() => {
             /**
              * Detect edges in image using Canny edge detection
              */
             function detectEdges(imageMat) {
-                const gray = cv.cvtColor(imageMat, cv.COLOR_RGBA2GRAY);
-                const edges = new cv.Mat();
-                cv.Canny(gray, edges, 50, 150);
-                gray.delete();
-                return edges;
+                try {
+                    const gray = cv.cvtColor(imageMat, cv.COLOR_RGBA2GRAY);
+                    const edges = new cv.Mat();
+                    cv.Canny(gray, edges, 50, 150);
+                    gray.delete();
+                    return edges;
+                } catch (error) {
+                    console.error('Edge detection error:', error);
+                    throw error;
+                }
             }
 
             /**
              * Detect lines in image using Hough Line Transform
              */
             function detectLines(edgesMat) {
-                const lines = cv.Mat.zeros(edgesMat.rows, edgesMat.cols, cv.CV_8U);
-                cv.HoughLinesP(edgesMat, lines, 1, Math.PI / 180, 80, 30, 10);
-                return lines;
+                try {
+                    const lines = new cv.Mat();
+                    cv.HoughLinesP(edgesMat, lines, 1, Math.PI / 180, 80, 30, 10);
+                    return lines;
+                } catch (error) {
+                    console.error('Line detection error:', error);
+                    throw error;
+                }
             }
 
             /**
@@ -1077,7 +1092,6 @@
                 const radians = Math.atan2(y2 - y1, x2 - x1);
                 let degrees = Math.abs((radians * 180) / Math.PI);
                 
-                // Normalize angle to 0-90 range for capture analysis
                 if (degrees > 90) {
                     degrees = 180 - degrees;
                 }
@@ -1090,25 +1104,31 @@
              */
             function extractAngles(lines) {
                 const angles = [];
-                const linesData = lines.data32S;
+                
+                try {
+                    const linesData = lines.data32S;
+                    for (let i = 0; i < linesData.length; i += 4) {
+                        const x1 = linesData[i];
+                        const y1 = linesData[i + 1];
+                        const x2 = linesData[i + 2];
+                        const y2 = linesData[i + 3];
 
-                for (let i = 0; i < linesData.length; i += 4) {
-                    const x1 = linesData[i];
-                    const y1 = linesData[i + 1];
-                    const x2 = linesData[i + 2];
-                    const y2 = linesData[i + 3];
+                        if (x1 === 0 && y1 === 0 && x2 === 0 && y2 === 0) continue;
 
-                    if (x1 === 0 && y1 === 0 && x2 === 0 && y2 === 0) continue;
+                        const angle = calculateAngle(x1, y1, x2, y2);
+                        const length = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
 
-                    const angle = calculateAngle(x1, y1, x2, y2);
-                    angles.push({
-                        angle,
-                        x1,
-                        y1,
-                        x2,
-                        y2,
-                        length: Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
-                    });
+                        angles.push({
+                            angle,
+                            x1,
+                            y1,
+                            x2,
+                            y2,
+                            length
+                        });
+                    }
+                } catch (error) {
+                    console.error('Angle extraction error:', error);
                 }
 
                 return angles;
@@ -1118,16 +1138,16 @@
              * Calculate capture accuracy based on angles
              */
             function calculateAccuracy(angles) {
-                if (angles.length === 0) return { score: 0, feedback: 'No lines detected' };
+                if (angles.length === 0) {
+                    return { score: 0, feedback: 'No lines detected' };
+                }
 
-                // Filter significant angles (min length threshold)
                 const significantAngles = angles.filter(a => a.length > 20);
                 
                 if (significantAngles.length === 0) {
                     return { score: 30, feedback: 'Image too blurry or no clear lines detected' };
                 }
 
-                // Calculate average deviation from horizontal/vertical (0° or 90°)
                 let totalDeviation = 0;
                 significantAngles.forEach(angle => {
                     const deviation = Math.min(angle.angle, 90 - angle.angle);
@@ -1156,7 +1176,6 @@
                     return suggestions;
                 }
 
-                // Check for tilt
                 const avgAngle = angles.reduce((sum, a) => sum + a.angle, 0) / angles.length;
                 
                 if (avgAngle < 5) {
@@ -1181,7 +1200,6 @@
                     });
                 }
 
-                // Check for clarity
                 if (score >= 80) {
                     suggestions.push({
                         type: 'good',
@@ -1199,7 +1217,6 @@
                     });
                 }
 
-                // Additional tips
                 if (angles.length > 5) {
                     suggestions.push({
                         type: 'good',
@@ -1216,13 +1233,17 @@
             function analyzeImage(imageElement) {
                 try {
                     const imageMat = cv.imread(imageElement);
+                    
+                    if (imageMat.empty()) {
+                        throw new Error('Failed to read image data');
+                    }
+
                     const edges = detectEdges(imageMat);
                     const lines = detectLines(edges);
                     const angles = extractAngles(lines);
                     const accuracy = calculateAccuracy(angles);
                     const suggestions = generateSuggestions(angles, accuracy);
 
-                    // Cleanup
                     imageMat.delete();
                     edges.delete();
                     lines.delete();
@@ -1237,7 +1258,7 @@
                     console.error('Image processing error:', error);
                     return {
                         angles: [],
-                        accuracy: { score: 0, feedback: 'Processing error' },
+                        accuracy: { score: 0, feedback: 'Processing error: ' + error.message },
                         suggestions: [],
                         success: false,
                         error: error.message
@@ -1293,7 +1314,6 @@
          * UI Controller Module
          * Manages all UI interactions and updates
          */
-
         const UIController = (() => {
             let currentImageData = null;
             let analysisResults = null;
@@ -1309,27 +1329,22 @@
                 const reAnalyzeBtn = document.getElementById('reAnalyzeBtn');
                 const downloadBtn = document.getElementById('downloadBtn');
 
-                // Drag and drop
                 uploadArea.addEventListener('dragover', handleDragOver);
                 uploadArea.addEventListener('dragleave', handleDragLeave);
                 uploadArea.addEventListener('drop', handleDrop);
                 uploadArea.addEventListener('click', () => fileInput.click());
 
-                // File input
                 browseBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     fileInput.click();
                 });
                 fileInput.addEventListener('change', handleFileSelect);
 
-                // Theme toggle
                 themeToggle.addEventListener('click', toggleTheme);
 
-                // Action buttons
                 reAnalyzeBtn.addEventListener('click', reAnalyze);
                 downloadBtn.addEventListener('click', downloadResult);
 
-                // Load saved theme
                 loadTheme();
             }
 
@@ -1408,7 +1423,6 @@
                 const canvas = document.getElementById('previewCanvas');
                 const ctx = canvas.getContext('2d');
 
-                // Set canvas size maintaining aspect ratio
                 const maxWidth = canvas.parentElement.offsetWidth;
                 const maxHeight = 400;
                 let width = img.width;
@@ -1430,7 +1444,6 @@
                 canvas.height = height;
                 ctx.drawImage(img, 0, 0, width, height);
 
-                // Show analysis container
                 document.getElementById('analysisContainer').style.display = 'block';
                 document.getElementById('emptyState').classList.remove('active');
             }
@@ -1442,6 +1455,13 @@
                 if (!currentImageData) return;
 
                 showLoadingState();
+                
+                // Wait for OpenCV to be ready
+                if (typeof cv === 'undefined' || !cv.Mat) {
+                    showNotification('OpenCV.js is still loading. Please wait...', 'error');
+                    return;
+                }
+
                 analysisResults = ImageProcessor.analyzeImage(currentImageData);
                 displayResults(analysisResults);
             }
@@ -1451,26 +1471,17 @@
              */
             function displayResults(results) {
                 if (!results.success) {
-                    showNotification('Failed to analyze image', 'error');
+                    showNotification('Failed to analyze image: ' + results.error, 'error');
                     return;
                 }
 
                 const { angles, accuracy, suggestions } = results;
                 const stats = ImageProcessor.getStatistics(angles);
 
-                // Update accuracy score
                 updateAccuracyScore(accuracy.score);
-
-                // Update angles
                 displayAngles(angles);
-
-                // Update statistics
                 updateStatistics(stats);
-
-                // Update suggestions
                 displaySuggestions(suggestions, accuracy.score);
-
-                // Draw angle overlays on canvas
                 drawAnglesOnCanvas(angles);
             }
 
@@ -1481,9 +1492,7 @@
                 const scoreValue = document.getElementById('scoreValue');
                 const progressFill = document.querySelector('.progress-fill');
                 const feedbackText = document.querySelector('.feedback-text');
-                const accuracyFeedback = document.getElementById('accuracyFeedback');
 
-                // Animate score
                 let currentScore = 0;
                 const increment = score / 50;
                 const timer = setInterval(() => {
@@ -1494,13 +1503,11 @@
                     }
                     scoreValue.textContent = Math.round(currentScore);
 
-                    // Update progress circle
                     const circumference = 2 * Math.PI * 45;
                     const offset = circumference - (currentScore / 100) * circumference;
                     progressFill.style.strokeDashoffset = offset;
                 }, 30);
 
-                // Set feedback
                 let feedbackClass = 'good';
                 let feedbackMsg = '✓ Excellent capture quality!';
 
@@ -1540,8 +1547,7 @@
                         <span class="angle-number">${item.angle}°</span>
                         <span class="angle-label">Line ${index + 1}</span>
                     `;
-                    angleItem.style.animationDelay = `${index * 0.1}s`;
-                    anglesList.appendChild(angleItem);
+                    angleList.appendChild(angleItem);
                 });
             }
 
@@ -1577,7 +1583,6 @@
                         <i class="fas ${icon}"></i>
                         <span class="suggestion-text">${suggestion.text}</span>
                     `;
-                    li.style.animationDelay = `${index * 0.1}s`;
                     suggestionsList.appendChild(li);
                 });
             }
@@ -1587,10 +1592,8 @@
              */
             function drawAnglesOnCanvas(angles) {
                 const canvas = document.getElementById('previewCanvas');
-                const ctx = canvas.getContext('2d');
                 const overlay = document.getElementById('imageOverlay');
 
-                // Clear and recreate overlay
                 overlay.innerHTML = '';
                 
                 const colors = [
@@ -1601,7 +1604,6 @@
                 angles.slice(0, 8).forEach((item, index) => {
                     const color = colors[index % colors.length];
 
-                    // Draw line on overlay
                     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                     svg.setAttribute('width', canvas.width);
                     svg.setAttribute('height', canvas.height);
@@ -1622,7 +1624,6 @@
                     svg.appendChild(line);
                     overlay.appendChild(svg);
 
-                    // Add angle label
                     const midX = (item.x1 + item.x2) / 2;
                     const midY = (item.y1 + item.y2) / 2;
 
@@ -1770,19 +1771,9 @@
             };
         })();
 
-        /**
-         * Main Application Entry Point
-         */
-
+        // Initialize app when DOM is ready
         document.addEventListener('DOMContentLoaded', () => {
-            // Initialize UI Controller
             UIController.init();
-
-            // Check OpenCV.js availability
-            if (typeof cv === 'undefined') {
-                console.warn('OpenCV.js not loaded. Some features may not work.');
-            }
-
             console.log('✓ Image Angle Analyzer initialized');
         });
     </script>
